@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "research-agent-skills"
+version = "0.1.0"
+description = "Portable research-agent skills and standard-library validators"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Zhouyi Xiaoxiao", email = "95362145+zhouyi-xiaoxiao@users.noreply.github.com"}]
+dependencies = []
+
+[project.scripts]
+skill-lint = "research_agent_skills.cli:skill_lint_main"
+duplex-pad-pdf = "research_agent_skills.cli:duplex_pad_pdf_main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

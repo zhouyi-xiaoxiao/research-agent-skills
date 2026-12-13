@@ -1,0 +1,14 @@
+# research-agent-skills
+
+Purpose: portable Agent Skills and zero-dependency Python 3.9+ checks for research workflows.
+
+Skills:
+- skills/physics-paper-writing/SKILL.md: manuscript, figure, equation, and referee-response quality rules.
+- skills/duplex-safe-pdf-printing/SKILL.md: A4 blank-reverse-page preparation for automatic-duplex queues.
+- skills/triangulated-adversarial-audit/SKILL.md: independent critics plus empirical arbitration.
+
+Commands:
+- skill-lint skills/
+- duplex-pad-pdf input.pdf output_A4_blank_back_duplex_safe.pdf
+
+Runtime: Python standard library only. Tests: python3 -m unittest discover -s tests -v.
