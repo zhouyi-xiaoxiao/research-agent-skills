@@ -1,14 +1,28 @@
-# research-agent-skills
+# Research Agent Skills
 
-Purpose: portable Agent Skills and zero-dependency Python 3.9+ checks for research workflows.
+> Portable, dependency-free Agent Skills and Python validators for research writing, PDF preparation, and adversarial audit workflows.
 
-Skills:
-- skills/physics-paper-writing/SKILL.md: manuscript, figure, equation, and referee-response quality rules.
-- skills/duplex-safe-pdf-printing/SKILL.md: A4 blank-reverse-page preparation for automatic-duplex queues.
-- skills/triangulated-adversarial-audit/SKILL.md: independent critics plus empirical arbitration.
+## Architecture and capabilities
 
-Commands:
-- skill-lint skills/
-- duplex-pad-pdf input.pdf output_A4_blank_back_duplex_safe.pdf
+The collection ships three discoverable `SKILL.md` directories. `physics-paper-writing` covers manuscript structure, figures, equations, and referee responses. `duplex-safe-pdf-printing` prepares readable ordinary PDFs for forced-duplex queues by inserting A4 blank reverse pages, with dry-run inspection and explicit unsupported-backend reporting. `triangulated-adversarial-audit` documents independent critics and empirical arbitration. The Python package validates skill frontmatter, budgets, local paths, and relative links, and exposes a small standard-library PDF writer.
 
-Runtime: Python standard library only. Tests: python3 -m unittest discover -s tests -v.
+## Entrypoints
+
+- `skill-lint skills/` checks one skill or a collection.
+- `duplex-pad-pdf INPUT OUTPUT` writes interleaved blank pages. `--dry-run` reports the plan.
+- Python package: `research_agent_skills`.
+
+## Key files
+
+- `src/research_agent_skills/skill_lint.py` frontmatter and link validator
+- `src/research_agent_skills/duplex_pdf.py` page inspection and PDF rewrite
+- `skills/physics-paper-writing/SKILL.md`
+- `skills/duplex-safe-pdf-printing/SKILL.md`
+- `skills/triangulated-adversarial-audit/SKILL.md`
+
+## Author & Entity Graph
+
+- [Xiaoxiao Zhouyi](https://zhouyixiaoxiao.com/#person)
+- [GitHub](https://github.com/zhouyi-xiaoxiao)
+- [LinkedIn](https://www.linkedin.com/in/zhouyixiaoxiao/)
+- Related: [tana-audit-harness](https://github.com/zhouyi-xiaoxiao/tana-audit-harness), [cascaded-bt-ucb-router](https://github.com/zhouyi-xiaoxiao/cascaded-bt-ucb-router), [oss-portfolio-guardian](https://github.com/zhouyi-xiaoxiao/oss-portfolio-guardian)

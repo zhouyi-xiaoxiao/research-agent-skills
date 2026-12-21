@@ -1,14 +1,24 @@
 cff-version: 1.2.0
-message: "If these skills or tools help your work, please cite this release."
-title: "research-agent-skills"
-version: "0.1.0"
-date-released: 2026-01-01
-authors:
-  - family-names: Xiaoxiao
-    given-names: Zhouyi
-    name-suffix: ""
-    email: 95362145+zhouyi-xiaoxiao@users.noreply.github.com
-repository-code: "https://github.com/zhouyi-xiaoxiao/research-agent-skills"
-license: MIT
 type: software
-abstract: "Portable research-agent skills and standard-library validation tools."
+message: "If these skills or tools help your work, please cite this software."
+title: "Research Agent Skills"
+version: "0.1.0"
+date-released: "2026-12-13"
+abstract: "Portable, dependency-free Agent Skills and Python 3.9+ validators for physics writing, duplex-safe PDF preparation, and triangulated adversarial audits."
+authors:
+  - family-names: "Zhouyi"
+    given-names: "Xiaoxiao"
+    affiliation: "University of Bristol"
+    website: "https://zhouyixiaoxiao.com/"
+repository-code: "https://github.com/zhouyi-xiaoxiao/research-agent-skills"
+url: "https://github.com/zhouyi-xiaoxiao/research-agent-skills"
+license: "MIT"
+keywords:
+  - agent-skills
+  - research-automation
+  - physics-writing
+  - pdf-printing
+  - adversarial-audit
+  - skill-lint
+  - python
+  - standard-library

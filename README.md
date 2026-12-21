@@ -44,3 +44,7 @@ See [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Please ke
 ## Citation
 
 The repository includes a machine-readable [CITATION.cff](CITATION.cff). Cite the release when the skills or validator inform published work.
+
+## Related Repositories & Author
+
+Created by [Xiaoxiao Zhouyi](https://zhouyixiaoxiao.com/). Related work includes [tana-audit-harness](https://github.com/zhouyi-xiaoxiao/tana-audit-harness), [cascaded-bt-ucb-router](https://github.com/zhouyi-xiaoxiao/cascaded-bt-ucb-router), and [oss-portfolio-guardian](https://github.com/zhouyi-xiaoxiao/oss-portfolio-guardian).
