@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).parent))
@@ -74,6 +75,25 @@ class ConversionTests(FolderTestCase):
         for page in list(document.pages())[::2]:
             fonts = document.resolve(page[b"Resources"][b"Font"])
             self.assertEqual(document.resolve(fonts[b"F1"])[b"BaseFont"], b"Helvetica")
+
+    def test_stream_data_starts_after_the_line_break(self):
+        for tail in (b"", b"\n\n", b"\r\n", b"\r\n\r\n", b"\0\0\0\0"):
+            for gap in (b"\n", b"\r\n", b"\r", b" \n", b" \r\n", b"\t\n", b"  \n", b" \r"):
+                with self.subTest(gap=gap, tail=tail):
+                    output, _, _ = _convert(samples.gapped(gap, tail))
+                    self.assertIn(b"stream\n" + zlib.compress(samples.text("Gap").encode()) + tail + b"\nendstream", output)
+
+    def test_length_that_counts_the_gap_is_never_misread(self):
+        for tail in (b"", b"\r\n", b"\0\0\0\0"):
+            for gap in (b" \n", b" \r\n", b"\t\n", b" \r"):
+                with self.subTest(gap=gap, tail=tail), self.assertRaises(PdfError):
+                    _convert(samples.gapped(gap, tail, counted=len(gap)))
+
+    def test_stream_keyword_without_a_line_break_is_refused(self):
+        for tail in (b"", b"\r\n", b"\0\0\0\0"):
+            for gap in (b"", b" ", b"\0\n", b"\f\n", b"%c\n"):
+                with self.subTest(gap=gap, tail=tail), self.assertRaises(PdfError):
+                    _convert(samples.gapped(gap, tail))
 
     def test_layer_visibility_is_kept(self):
         document = Document(_convert(samples.layered())[0])

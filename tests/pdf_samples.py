@@ -168,6 +168,19 @@ def annotated(flags=4, appearance=True, form_extra="", kind="Stamp", extra=""):
     return write_objects(objects)
 
 
+def gapped(gap=b" \n", tail=b"\r\n", counted=0):
+    """Compressed content with ``gap`` after the stream keyword and white space at its end.
+
+    ``counted`` is how many bytes too many /Length declares.
+    """
+
+    objects = simple_objects(1)
+    body = zlib.compress(text("Gap").encode()) + tail
+    content = stream(body, "/Filter /FlateDecode ").replace(b"stream\n", b"stream" + gap, 1)
+    objects[5] = content.replace(b"/Length %d " % len(body), b"/Length %d " % (len(body) + counted))
+    return write_objects(objects)
+
+
 def layered():
     """A layer that is off by default; it must stay invisible in the output."""
 
@@ -237,6 +250,7 @@ CONVERTIBLE = {
     "hidden layer": layered,
     "tiling pattern": patterned,
     "space after stream keyword": lambda: _changed(5, b"\nstream\n", b"\nstream \r\n"),
+    "space after stream keyword, data ending in white space": gapped,
     "repeated key outside the pages": lambda: write_objects(simple_objects(1), extra_trailer="/Info 3 0 R /Info 4 0 R "),
     "leading junk": lambda: b"junk line\n" + write_objects(simple_objects(1)),
 }
@@ -274,6 +288,8 @@ REFUSED = {
     "external content": lambda: _changed(5, b"/Length", b"/F (other.bin) /Length"),
     "deep nesting": lambda: _changed(3, b"/Type /Font", b"/X " + b"[" * 100000 + b"]" * 100000 + b" /Type /Font"),
     "annotation without appearance": lambda: annotated(appearance=False),
+    "annotation without a selected state": lambda: annotated(appearance=False, extra="/AP << /N << /On 7 0 R >> >>"),
+    "stream length that counts the gap": lambda: gapped(counted=2),
     "form to be redrawn": lambda: annotated(kind="Widget", form_extra="/NeedAppearances true"),
     "filled field without appearance": lambda: annotated(kind="Widget", appearance=False, extra="/FT /Tx /V (typed)"),
 }
