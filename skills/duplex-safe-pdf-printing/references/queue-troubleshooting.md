@@ -14,6 +14,6 @@ The message gives the reason, and no file is written.
 
 - **Encrypted:** open the file with its password and save an unencrypted copy, if you are allowed to.
 - **Damaged cross-reference data, wrong stream lengths, or inconsistent page counts:** open the file in a viewer and print or export it to a new PDF. If `qpdf` is installed, `qpdf damaged.pdf repaired.pdf` can rebuild the file.
-- **Annotation without an appearance, or form fields that the viewer must redraw:** print the file to PDF from a viewer, which draws them into the page.
+- **Annotation without an appearance or without a selected one, or form fields that the viewer must redraw:** print the file to PDF from a viewer, which draws them into the page.
 
 Compare the repaired copy with the original by eye, then convert it. Repeat the checks in the skill afterwards.

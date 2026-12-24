@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+
+- When a PDF had a space between the `stream` keyword and the line break, and the stream data ended in white-space or zero bytes or the declared length counted the space, the space was read as data. A page could come out blank, or an image in the wrong colours, without an error. The data now always starts after the line break; a file without that line break, or whose length does not fit, is refused. Version 0.1.0 did not have this problem.
+- A printable annotation with several appearances and none selected was left out without a message. The file is now refused.
+
 ## 0.2.0
 
 ### Fixed

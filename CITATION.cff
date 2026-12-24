@@ -2,7 +2,7 @@ cff-version: 1.2.0
 type: software
 message: "If these skills or tools help your work, please cite this software."
 title: "Research Agent Skills"
-version: "0.2.0"
+version: "0.2.1"
 date-released: "2026-12-24"
 abstract: "Portable, dependency-free Agent Skills and Python 3.9+ validators for physics writing, duplex-safe PDF preparation, and triangulated adversarial audits."
 authors:

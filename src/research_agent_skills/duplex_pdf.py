@@ -216,6 +216,8 @@ def _printed_annotations(document: Document, page: Dict[bytes, Any], rotate: int
             raise PdfError("form asks the viewer to redraw its fields; print it to PDF from a viewer first")
         if isinstance(appearance, dict):
             state = document.resolve(annotation.get(b"AS"))
+            if state is None and appearance:
+                raise PdfError("a printable annotation does not say which appearance to use; flatten it in a viewer first")
             normal = appearance.get(state) if state is not None else None
             appearance = document.resolve(normal)
             if appearance is None:

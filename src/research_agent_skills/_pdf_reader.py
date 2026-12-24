@@ -68,8 +68,8 @@ _STRING_STEP = re.compile(rb"[^()\\]*(?:\\.[^()\\]*)*", re.S)
 _OBJ_HEADER = re.compile(rb"[\x00\t\n\f\r ]*(\d+)[\x00\t\n\f\r ]+(\d+)[\x00\t\n\f\r ]+obj")
 _XREF_ENTRY = re.compile(rb"[\x00\t\n\f\r ]*(\d{10}) (\d{5}) ([nf])")
 _XREF_SECTION = re.compile(rb"[\x00\t\n\f\r ]*(\d+)[\x00\t\n\f\r ]+(\d+)(?=[\x00\t\n\f\r ])")
-_STREAM_START = re.compile(rb"stream(?:\r\n|\n|\r)?")
-_SPACED_STREAM_START = re.compile(rb"stream[ \t]+\r?\n")
+# Some producers put a space before the line break; it is never part of the data.
+_STREAM_START = re.compile(rb"stream[ \t]*(?:\r\n|\n|\r)")
 _ENDSTREAM = re.compile(rb"[\x00\t\n\f\r ]*endstream")
 _ESCAPE = re.compile(rb"#([0-9A-Fa-f]{2})")
 
@@ -411,12 +411,13 @@ class Document:
         length = self.resolve(value.get(b"Length"))
         if not isinstance(length, Number) or length < 0:
             raise PdfError(f"stream has no usable length near byte {pos}")
-        # Some producers put a space before the line break; the length then has to fit.
-        for lead in (_STREAM_START, _SPACED_STREAM_START):
-            match = lead.match(self.data, pos)
-            if match and _ENDSTREAM.match(self.data, match.end() + int(length)):
-                return Stream(value, self.data[match.end():match.end() + int(length)])
-        raise PdfError(f"stream length is wrong near byte {pos}")
+        lead = _STREAM_START.match(self.data, pos)
+        if lead is None:
+            raise PdfError(f"stream keyword is not followed by a line break near byte {pos}")
+        start = lead.end()
+        if not _ENDSTREAM.match(self.data, start + int(length)):
+            raise PdfError(f"stream length is wrong near byte {pos}")
+        return Stream(value, self.data[start:start + int(length)])
 
     def _container(self, number: int) -> List[Tuple[int, Any]]:
         if number not in self._containers:
