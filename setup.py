@@ -1,15 +1,5 @@
-from setuptools import find_packages, setup
+"""Lets older versions of pip make editable installs; the metadata is in pyproject.toml."""
 
+from setuptools import setup
 
-setup(
-    name="research-agent-skills",
-    version="0.1.0",
-    package_dir={"": "src"},
-    packages=find_packages("src"),
-    entry_points={
-        "console_scripts": [
-            "skill-lint=research_agent_skills.cli:skill_lint_main",
-            "duplex-pad-pdf=research_agent_skills.cli:duplex_pad_pdf_main",
-        ]
-    },
-)
+setup()

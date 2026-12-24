@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 from typing import List, Optional
 
-from .duplex_pdf import PdfError, build_plan, interleave_blank_pages
+from .duplex_pdf import PdfError, build_plan, default_target, interleave_blank_pages
 from .skill_lint import lint_path
 
 
@@ -24,26 +24,37 @@ def skill_lint_main(argv: Optional[List[str]] = None) -> int:
 
 
 def duplex_pad_pdf_main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(prog="duplex-pad-pdf", description="Insert blank pages after PDF content pages")
+    parser = argparse.ArgumentParser(
+        prog="duplex-pad-pdf",
+        description="Insert blank pages after PDF content pages and fit everything to A4",
+        epilog="Exit status: 0 converted (or convertible with --dry-run), 2 refused or failed with no output written.",
+    )
     parser.add_argument("input", nargs="?", type=Path)
-    parser.add_argument("output", nargs="?", type=Path)
-    parser.add_argument("--dry-run", action="store_true", help="show the planned operation without writing")
+    parser.add_argument("output", nargs="?", type=Path, help="default: INPUT_A4_blank_back_duplex_safe.pdf next to the input")
+    parser.add_argument("--dry-run", action="store_true", help="run the conversion and its checks without writing")
     args = parser.parse_args(argv)
     if args.input is None:
         parser.print_help()
         return 0
     try:
-        plan = build_plan(args.input, args.output)
         if args.dry_run:
+            plan = build_plan(args.input, args.output)
+            if plan.backend == "unsupported":
+                raise PdfError(plan.reason)
             print(f"backend={plan.backend} pages={plan.pages} output_pages={plan.output_pages} output={plan.output_path}")
-            return 0 if plan.backend == "stdlib" else 2
-        if args.output is None:
-            args.output = plan.output_path
-        result = interleave_blank_pages(args.input, args.output)
-        print(f"wrote {result.output_pages} pages to {result.output_path}")
+        else:
+            plan = interleave_blank_pages(args.input, args.output or default_target(args.input))
+            print(f"wrote {plan.output_pages} pages to {plan.output_path}")
+        for note in plan.notes:
+            print(f"duplex-pad-pdf: note: {note}", file=sys.stderr)
         return 0
     except (OSError, PdfError) as exc:
         print(f"duplex-pad-pdf: {exc}", file=sys.stderr)
+        target = args.output or default_target(args.input)
+        if not args.dry_run and target.exists():
+            print(f"duplex-pad-pdf: nothing was written; the existing {target} is from an earlier run", file=sys.stderr)
+        else:
+            print("duplex-pad-pdf: nothing was written", file=sys.stderr)
         return 2
 
 

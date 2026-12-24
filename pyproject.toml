@@ -4,13 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "research-agent-skills"
-version = "0.1.0"
-description = "Portable research-agent skills and standard-library validators"
+dynamic = ["version"]
+description = "Agent Skills for research work, a skill validator, and a duplex-safe PDF tool"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
 authors = [{name = "Zhouyi Xiaoxiao", email = "95362145+zhouyi-xiaoxiao@users.noreply.github.com"}]
 dependencies = []
+
+[project.optional-dependencies]
+test = ["pypdf>=5", "pypdfium2>=4.30"]
+
+[project.urls]
+Homepage = "https://github.com/zhouyi-xiaoxiao/research-agent-skills"
+Changelog = "https://github.com/zhouyi-xiaoxiao/research-agent-skills/blob/main/CHANGELOG.md"
 
 [project.scripts]
 skill-lint = "research_agent_skills.cli:skill_lint_main"
@@ -18,6 +25,9 @@ duplex-pad-pdf = "research_agent_skills.cli:duplex_pad_pdf_main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
+
+[tool.setuptools.dynamic]
+version = {attr = "research_agent_skills.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]

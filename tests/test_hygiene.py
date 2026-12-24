@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).parents[1]
-SKIP_NAMES = {"__pycache__", ".git", "test_hygiene.py"}
+SKIP_NAMES = {"__pycache__", ".git", ".venv", "build", "test_hygiene.py"}
 
 
 class HygieneTests(unittest.TestCase):
@@ -46,6 +46,11 @@ class HygieneTests(unittest.TestCase):
         self.assertRegex(text, r"(?m)^title:\s+\S+")
         self.assertRegex(text, r"(?m)^version:\s+\S+")
         self.assertRegex(text, r"(?m)^license:\s+\S+")
+
+    def test_versions_agree(self):
+        version = re.search(r'__version__ = "([^"]+)"', (ROOT / "src/research_agent_skills/__init__.py").read_text(encoding="utf-8")).group(1)
+        self.assertIn(f'version: "{version}"', (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertIn(f"## {version}\n", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
