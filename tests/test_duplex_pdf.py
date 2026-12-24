@@ -207,7 +207,7 @@ class CommandLineTests(FolderTestCase):
             self.assertIn("encrypted", result.stderr)
             self.assertIn("nothing was written", result.stderr)
         self.target.write_bytes(b"old")
-        self.assertIn("earlier run", self.run_cli(self.source, self.target).stderr)
+        self.assertIn("was left as it is", self.run_cli(self.source, self.target).stderr)
         self.assertEqual(self.target.read_bytes(), b"old")
 
     def test_missing_input(self):

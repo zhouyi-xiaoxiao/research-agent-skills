@@ -52,7 +52,7 @@ def duplex_pad_pdf_main(argv: Optional[List[str]] = None) -> int:
         print(f"duplex-pad-pdf: {exc}", file=sys.stderr)
         target = args.output or default_target(args.input)
         if not args.dry_run and target.exists():
-            print(f"duplex-pad-pdf: nothing was written; the existing {target} is from an earlier run", file=sys.stderr)
+            print(f"duplex-pad-pdf: nothing was written; the existing {target} was left as it is", file=sys.stderr)
         else:
             print("duplex-pad-pdf: nothing was written", file=sys.stderr)
         return 2

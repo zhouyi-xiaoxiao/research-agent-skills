@@ -28,7 +28,7 @@ def main():
     lines = commands()
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder).resolve()
-        venv.create(root / "env", with_pip=True)
+        venv.create(root / "env", symlinks=os.name != "nt", with_pip=True)
         sample = root / "sample.pdf"
         sample.write_bytes(pdf_samples.write_compressed(pdf_samples.simple_objects(3, box="0 0 612 792")))
         script = ["set -e"]
@@ -44,9 +44,11 @@ def main():
             GIT_CONFIG_KEY_0=f"url.{ROOT.as_uri()}.insteadOf",
             GIT_CONFIG_VALUE_0=URL,
             REQUIRE_PDF_JUDGES="1",
+            PIP_NO_COMPILE="1",
+            PYTHONDONTWRITEBYTECODE="1",
         )
         result = subprocess.run(["bash", "-c", "\n".join(script)], cwd=root, env=environment)
-    print(f"{len(lines)} README commands:", "passed" if result.returncode == 0 else "FAILED")
+    print(f"{len(lines)} README commands:", "passed" if result.returncode == 0 else "FAILED", flush=True)
     return result.returncode
 
 
