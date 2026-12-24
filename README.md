@@ -1,50 +1,66 @@
 # research-agent-skills
 
-Portable, dependency-free skills and checks for research agents. The collection is designed for an Agent Skills directory and works with tools that discover a `SKILL.md` folder, including common coding assistants.
+Three skills for research agents, and two small command-line tools that go with them. The skills are plain `SKILL.md` folders that work with tools supporting the Agent Skills layout. The command-line tools need Python 3.9 or newer and nothing else.
 
-## Included skills
+## Skills
 
-- **physics-paper-writing** helps turn a physics or applied-mathematics project into a readable manuscript. It covers message-first structure, traceable numbers, figure captions, equations, referee responses, and final package review.
-- **duplex-safe-pdf-printing** prepares an A4 PDF for a queue that may force duplex printing. Each content page is followed by an empty reverse page.
-- **triangulated-adversarial-audit** gives a provider-neutral protocol for independent critics, reproducible empirical arbitration, patching, and convergence.
-
-The skills are guidance files. They contain no provider-specific automation and no network requirement.
+- **physics-paper-writing**: drafting and revising physics and applied-mathematics manuscripts, from the one-sentence message to figures, equations, referee responses, and the upload package.
+- **duplex-safe-pdf-printing**: preparing a PDF for a print queue that forces duplex, so that each page still comes out on its own sheet.
+- **triangulated-adversarial-audit**: a review protocol in which independent critics raise findings and a reproducible computation settles disagreements.
 
 ## Install
 
-The recommended development install is editable and uses only the Python standard library.
+```bash
+git clone https://github.com/zhouyi-xiaoxiao/research-agent-skills
+cd research-agent-skills
+python3 -m pip install .
+```
+
+The package is not on PyPI. The project of the same name there is unrelated.
+
+To use the skills, copy or link the folders under `skills/` into the skills directory of your agent.
+
+## Command-line tools
+
+### skill-lint
 
 ```bash
-python3 -m pip install -e .
 skill-lint skills/
+```
+
+Checks frontmatter, folder names, size limits, relative links, and machine-local paths. It prints one finding per line and exits with status 1 if there are any.
+
+### duplex-pad-pdf
+
+```bash
+duplex-pad-pdf input.pdf --dry-run
 duplex-pad-pdf input.pdf output_A4_blank_back_duplex_safe.pdf
 ```
 
-To use the skills with an Agent Skills implementation, copy or link the three directories under the implementation's skills directory. Compatible agent hosts can then discover each `SKILL.md` using their normal skill-loading rules. The repository also remains useful as a standalone reference collection.
+Writes a new PDF with an empty page after every page. Every page of the result is A4 (595.28 by 841.89 points).
 
-## CLI tools
+- Pages are centred. Larger pages are scaled down in proportion; smaller ones keep their size.
+- Landscape pages are placed on a portrait sheet that carries a viewing rotation, so they still open as landscape.
+- Text, fonts, and vector graphics are copied, not rasterized. Content outside the crop box stays hidden.
+- Annotations marked for printing, such as stamps and filled form fields, are drawn into the page. Screen-only annotations are left out, and the tool says how many. Link borders are not drawn.
+- Bookmarks, links, form interactivity, and document metadata are not carried over, because the result is meant for printing.
 
-`skill-lint PATH ...` checks frontmatter, directory names, size budgets, relative links, and machine-local paths. It exits nonzero with one finding per line.
+Before writing, the tool reads its own result back and checks page order, sheet size, blank reverse pages, and that page content and resources equal those in the source. `--dry-run` does all of this without writing.
 
-`duplex-pad-pdf INPUT OUTPUT` writes a blank-page-interleaved PDF using a standard-library implementation for ordinary indirect-object PDFs. It normalizes page media boxes to A4 and leaves the input unchanged. Use `--dry-run` to inspect the selected backend and page counts. Complex, encrypted, or compressed PDFs are reported so an optional PDF backend can be used deliberately.
+PDFs with object streams, cross-reference streams, and incremental updates are supported. If a file cannot be converted faithfully, the tool gives the reason, exits with status 2, and writes nothing. This includes encrypted files, files with damaged cross-reference data, printable annotations without a stored appearance, and dynamic XFA forms. [Queue troubleshooting](skills/duplex-safe-pdf-printing/references/queue-troubleshooting.md) says what to do in each case.
 
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v
+python3 -m pip install ".[test]"
+python3 -m unittest discover -s tests
 python3 -m compileall -q src tests
 ```
 
-The project targets Python 3.9 and newer, uses a `src` layout, and has no runtime dependencies.
+The `test` extra installs pypdf and pypdfium2. The tests use them to compare each converted sample with its source, by extracted text and by rendered image. The tools themselves do not use them.
 
-## Security and contributions
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and the [changelog](CHANGELOG.md).
 
-See [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Please keep examples portable and remove credentials, private correspondence, and machine-specific paths from issues and patches.
+## Citation and author
 
-## Citation
-
-The repository includes a machine-readable [CITATION.cff](CITATION.cff). Cite the release when the skills or validator inform published work.
-
-## Related Repositories & Author
-
-Created by [Xiaoxiao Zhouyi](https://zhouyixiaoxiao.com/). Related work includes [tana-audit-harness](https://github.com/zhouyi-xiaoxiao/tana-audit-harness), [cascaded-bt-ucb-router](https://github.com/zhouyi-xiaoxiao/cascaded-bt-ucb-router), and [oss-portfolio-guardian](https://github.com/zhouyi-xiaoxiao/oss-portfolio-guardian).
+Citation metadata is in [CITATION.cff](CITATION.cff). Written by [Xiaoxiao Zhouyi](https://zhouyixiaoxiao.com/). Related projects: [tana-audit-harness](https://github.com/zhouyi-xiaoxiao/tana-audit-harness), [cascaded-bt-ucb-router](https://github.com/zhouyi-xiaoxiao/cascaded-bt-ucb-router), and [oss-portfolio-guardian](https://github.com/zhouyi-xiaoxiao/oss-portfolio-guardian).
